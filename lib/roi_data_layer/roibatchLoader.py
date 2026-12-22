@@ -158,6 +158,7 @@ class roibatchLoader(data.Dataset):
                 gt_boxes[:, 0].clamp_(0, trim_size - 1)
                 gt_boxes[:, 2].clamp_(0, trim_size - 1)
 
+        data_height, data_width = data.shape[1:3]
         # based on the ratio, padding the image.
         if ratio < 1:
             # this means that data_width < data_height

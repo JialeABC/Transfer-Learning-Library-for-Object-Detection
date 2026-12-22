@@ -7,7 +7,7 @@ import datasets
 import numpy as np
 from model.utils.config import cfg
 from datasets.factory import get_imdb
-import PIL
+from PIL import Image
 import pdb
 
 def prepare_roidb(imdb):
@@ -20,10 +20,11 @@ def prepare_roidb(imdb):
 
   roidb = imdb.roidb
   if not (imdb.name.startswith('coco')):
-    sizes = [PIL.Image.open(imdb.image_path_at(i)).size
+    sizes = [Image.open(imdb.image_path_at(i)).size
          for i in range(imdb.num_images)]
 
   for i in range(len(imdb.image_index)):
+    roidb[i]['domain'] = 'source' if imdb.name == 'ossa_rgb_train' else ('target' if imdb.name.startswith('ossa_') else None)
     roidb[i]['img_id'] = imdb.image_id_at(i)
     roidb[i]['image'] = imdb.image_path_at(i)
     if not (imdb.name.startswith('coco')):
@@ -110,8 +111,14 @@ def combined_roidb(imdb_names, training=True):   #dataset name
   def get_roidb(imdb_name):
     imdb = get_imdb(imdb_name)     # return a pascal_voc dataset object     get_imdb is from factory which contain all legal dataset object
     print('Loaded dataset `{:s}` for training'.format(imdb.name))
-    print('dataset path:{}'.format(imdb._data_path))
-    print('loaded image set file:{}'.format(imdb._data_path + '/ImageSets/Main/' + imdb._image_set + '.txt'))
+    if imdb.name.startswith('ossa_'):
+        print('OSSA dataset: {}'.format(imdb.name))
+        print('Number of images: {}'.format(imdb.num_images))
+    else:
+        print('dataset path:{}'.format(imdb._data_path))
+        print('loaded image set file:{}'.format(
+            imdb._data_path + '/ImageSets/Main/' +
+            imdb._image_set + '.txt'))
 
     imdb.set_proposal_method(cfg.TRAIN.PROPOSAL_METHOD)
     print('Set proposal method: {:s}'.format(cfg.TRAIN.PROPOSAL_METHOD))
@@ -130,7 +137,11 @@ def combined_roidb(imdb_names, training=True):   #dataset name
     imdb = get_imdb(imdb_names)
 
   if training:
-    roidb = filter_roidb(roidb)    # filter samples without bbox
+    if imdb_names == 'ossa_ir_train':
+        print('Unlabeled target domain: keeping all {} images'.format(
+            len(roidb)))
+    else:
+        roidb = filter_roidb(roidb)
 
   ratio_list, ratio_index = rank_roidb_ratio(roidb)
 

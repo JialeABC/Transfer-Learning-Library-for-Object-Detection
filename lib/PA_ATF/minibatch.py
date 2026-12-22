@@ -12,7 +12,7 @@ from __future__ import print_function
 
 import numpy as np
 import numpy.random as npr
-from scipy.misc import imread
+from PIL import Image
 from model.utils.config import cfg
 from model.utils.blob import prep_im_for_blob, im_list_to_blob
 import pdb
@@ -32,7 +32,7 @@ def get_minibatch(roidb, num_classes):
   blobs = {'data': im_blob}
 
   im_name=roidb[0]['image']
-  if im_name.find('source_') == -1:  # target domain
+  if roidb[0].get('domain') != 'source' and (roidb[0].get('domain') == 'target' or 'source_' not in im_name):  # target domain
     blobs['need_backprop']=np.zeros((1,),dtype=np.float32)
   else:
     blobs['need_backprop']=np.ones((1,),dtype=np.float32)
@@ -69,7 +69,8 @@ def _get_image_blob(roidb, scale_inds):
   im_scales = []
   for i in range(num_images):
     #im = cv2.imread(roidb[i]['image'])
-    im = imread(roidb[i]['image'])
+    with Image.open(roidb[i]['image']) as img:
+      im = np.array(img.convert('RGB'))
 
     if len(im.shape) == 2:
       im = im[:,:,np.newaxis]

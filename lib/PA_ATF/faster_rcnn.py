@@ -126,7 +126,7 @@ class CLUB(nn.Module):
         x11 = grad_reverse(x1, reverse)
         x22 = grad_reverse(x2, reverse)
 
-        r_index = torch.randperm(x11.size(0))
+        r_index = torch.randperm(x11.size(0), device=x11.device)
         x22_r = x22[r_index, :, :, :]
 
         same_x = torch.cat((x11, x22), dim=1)
@@ -384,7 +384,7 @@ class _fasterRCNN(nn.Module):
         base_feat_spc = base_feat_t* (1. - cw5.detach())
         '''
 
-        gt_rois = gt_boxes.squeeze()[:num_boxes, :-1]
+        gt_rois = gt_boxes[0, :int(num_boxes.item()), :-1]
         gt_rois = torch.cat((torch.zeros(gt_rois.size(0), 1).cuda(), gt_rois), dim=1)
         gt_rois = Variable(gt_rois)
 

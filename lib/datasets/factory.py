@@ -16,6 +16,7 @@ from datasets.cityscape import cityscape
 from datasets.coco import coco
 from datasets.imagenet import imagenet
 from datasets.vg import vg
+from datasets.ossa import ossa
 
 import numpy as np
 
@@ -65,6 +66,12 @@ for split in ['train', 'val', 'val1', 'val2', 'test']:
     devkit_path = 'data/imagenet/ILSVRC/devkit'
     data_path = 'data/imagenet/ILSVRC'
     __sets[name] = (lambda split=split, devkit_path=devkit_path, data_path=data_path: imagenet(split,devkit_path,data_path))
+
+# Set up OSSA RGB-to-IR datasets
+for split in ['rgb_train', 'ir_train', 'ir_val']:
+    name = 'ossa_{}'.format(split)
+    __sets[name] = (lambda split=split: ossa(split))
+
 
 def get_imdb(name):
   """Get an imdb (image database) by name."""

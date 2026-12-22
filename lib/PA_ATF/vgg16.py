@@ -20,11 +20,7 @@ import os
 
 class vgg16(_fasterRCNN):
   def __init__(self, classes, pretrained=False, class_agnostic=False):
-    project_dir = os.path.join(os.path.relpath(__file__)[:os.path.relpath(__file__).rfind('/')],
-                               '../../')  # ../../lib/PA_ATF/../../
-    project_dir = os.path.abspath(project_dir)  # to show the path of file about pre-trained model explicitly
-
-    self.model_path = os.path.join(project_dir, '../../pretrained_model/vgg16_caffe.pth')
+    self.model_path = os.environ.get("PA_ATF_VGG_WEIGHTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pretrained_model", "vgg16_caffe.pth"))
     self.dout_base_model = 512
     self.pretrained = pretrained
     self.class_agnostic = class_agnostic
@@ -35,7 +31,7 @@ class vgg16(_fasterRCNN):
     vgg = models.vgg16()
     if self.pretrained:
         print("Loading pretrained weights from %s" %(self.model_path))
-        state_dict = torch.load(self.model_path)
+        state_dict = torch.load(self.model_path, map_location="cpu")
         vgg.load_state_dict({k:v for k,v in state_dict.items() if k in vgg.state_dict()})
 
     vgg.classifier = nn.Sequential(*list(vgg.classifier._modules.values())[:-1])
