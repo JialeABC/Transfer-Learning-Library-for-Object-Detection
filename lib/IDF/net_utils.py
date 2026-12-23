@@ -260,15 +260,14 @@ def CrossEntropy(output, label):
     return loss
 
 class GradReverse(Function):
-    def __init__(self, lambd):
-        self.lambd = lambd
-
-    def forward(self, x):
+    @staticmethod
+    def forward(ctx, x, lambd):
+        ctx.lambd = lambd
         return x.view_as(x)
 
-    def backward(self, grad_output):
-        #pdb.set_trace()
-        return (grad_output * -self.lambd)
+    @staticmethod
+    def backward(ctx, grad_output):
+        return -ctx.lambd * grad_output, None
 
 
 def avg_attention(features, feat):
@@ -407,7 +406,7 @@ def middle_attention(features, d):
 
 
 def grad_reverse(x, lambd=1.0):
-    return GradReverse(lambd)(x)
+    return GradReverse.apply(x, lambd)
 
 def save_net(fname, net):
     import h5py
@@ -534,7 +533,7 @@ def _crop_pool_layer(bottom, rois, max_pool=True):
     D = bottom.size(1)
     H = bottom.size(2)
     W = bottom.size(3)
-    roi_per_batch = rois.size(0) / batch_size
+    roi_per_batch = rois.size(0) // batch_size
     x1 = rois[:, 1::4] / 16.0
     y1 = rois[:, 2::4] / 16.0
     x2 = rois[:, 3::4] / 16.0
